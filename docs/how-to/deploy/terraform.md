@@ -16,9 +16,9 @@ For a deployment with the Juju CLI, see [How to deploy Charmed OpenSearch](how-t
 
 ## Prerequisites
 
-- A bootstrapped Juju controller and an existing model on the target cloud. The sections on preparing the substrate,
-  bootstrapping a controller and creating a model in [How to deploy Charmed OpenSearch](how-to-deploy-standard) show
-  how.
+- A bootstrapped Juju controller and an existing model on the target cloud.
+  [How to deploy Charmed OpenSearch](how-to-deploy-standard) covers preparing the substrate, bootstrapping a controller
+  and creating a model.
 - For the VM charm, a model with the kernel parameters that OpenSearch requires. See the kernel parameter section of the
   same guide.
 - The Juju CLI, logged in to the controller. With the provider block used below, Terraform connects to the controller
@@ -186,8 +186,9 @@ Watch the units start in the model:
 juju status --model <model-name> --watch 1s
 ```
 
-The deployment is ready when every unit shows `active` and `idle`. Because the module integrates a TLS provider, the
-`opensearch` application does not wait in `blocked` for a TLS integration, as it does after a plain `juju deploy`.
+The deployment is ready when every unit shows `active` and `idle`. The module integrates a TLS provider as part of the
+deployment, so no separate TLS step is needed, unlike after a plain `juju deploy`. The revisions and addresses in your
+output differ from the example:
 
 ```text
 App                       Version  Status  Scale  Charm                     Channel   Rev  Exposed  Message

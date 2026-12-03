@@ -8,7 +8,7 @@ myst:
 
 # How-to guides
 
-These guides help you accomplish specific tasks with Charmed OpenSearch on machines.
+These guides help you accomplish specific tasks with Charmed OpenSearch on machines and on Kubernetes.
 
 ## Deployment
 
