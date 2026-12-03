@@ -17,4 +17,5 @@ titlesonly:
 ---
 Standard deployment <standard>
 Large deployment <large>
+Deploy with Terraform <terraform>
 ```

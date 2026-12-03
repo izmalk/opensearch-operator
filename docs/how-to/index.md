@@ -14,6 +14,7 @@ These guides help you accomplish specific tasks with Charmed OpenSearch on machi
 
 - [Standard deployment](how-to-deploy-standard)
 - [Launch a large deployment](how-to-deploy-large)
+- [Deploy with Terraform](how-to-deploy-terraform)
 
 ## Security
 

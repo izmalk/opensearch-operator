@@ -1,0 +1,373 @@
+---
+myst:
+  html_meta:
+    description: Deploy Charmed OpenSearch on machines or Kubernetes with Terraform and the Juju provider, including TLS, OpenSearch Dashboards, backups and COS.
+---
+
+(how-to-deploy-terraform)=
+
+# How to deploy with Terraform
+
+This guide shows how to deploy Charmed OpenSearch with [Terraform](https://developer.hashicorp.com/terraform) and the
+[Juju Terraform provider](https://registry.terraform.io/providers/juju/juju/latest/docs) instead of the Juju CLI. It
+covers both the **VM** charm (`opensearch`) and the **Kubernetes** charm (`opensearch-k8s`).
+
+For a deployment with the Juju CLI, see [How to deploy Charmed OpenSearch](how-to-deploy-standard).
+
+## Prerequisites
+
+- A bootstrapped Juju controller and an existing model on the target cloud. The sections on preparing the substrate,
+  bootstrapping a controller and creating a model in [How to deploy Charmed OpenSearch](how-to-deploy-standard) show
+  how.
+- For the VM charm, a model with the kernel parameters that OpenSearch requires. See the kernel parameter section of the
+  same guide.
+- The Juju CLI, logged in to the controller. With the provider block used below, Terraform connects to the controller
+  that the Juju CLI is currently using.
+- Terraform `1.11` or later.
+
+Check your hardware against the [system requirements](reference-system-requirements).
+
+## Write the Terraform configuration
+
+Create an empty directory and add a `main.tf` file. It looks up your model and deploys OpenSearch with the product
+module for your substrate:
+
+`````{tab-set}
+---
+sync-group: substrate
+---
+````{tab-item} VM
+:sync: vm
+
+```hcl
+terraform {
+  required_providers {
+    juju = {
+      source  = "juju/juju"
+      version = ">= 2.2.1"
+    }
+  }
+}
+
+provider "juju" {}
+
+variable "model_name" {
+  description = "Name of the existing Juju model to deploy to"
+  type        = string
+}
+
+data "juju_model" "opensearch" {
+  name  = var.model_name
+  owner = "admin"
+}
+
+module "opensearch" {
+  source = "git::https://github.com/canonical/opensearch-operator//terraform/machine/product/simple_deployment?ref=2/edge"
+
+  opensearch = {
+    model_uuid = data.juju_model.opensearch.uuid
+  }
+}
+```
+````
+
+````{tab-item} K8s
+:sync: k8s
+
+```hcl
+terraform {
+  required_providers {
+    juju = {
+      source  = "juju/juju"
+      version = ">= 2.2.1"
+    }
+  }
+}
+
+provider "juju" {}
+
+variable "model_name" {
+  description = "Name of the existing Juju model to deploy to"
+  type        = string
+}
+
+data "juju_model" "opensearch" {
+  name  = var.model_name
+  owner = "admin"
+}
+
+module "opensearch" {
+  source = "git::https://github.com/canonical/opensearch-operator//terraform/kubernetes/product/simple_deployment?ref=2/edge"
+
+  opensearch = {
+    model_uuid = data.juju_model.opensearch.uuid
+  }
+}
+```
+
+The module sets the `trust` option on the OpenSearch application, so you do not need an equivalent of the `--trust`
+flag.
+````
+
+`````
+
+Replace `admin` with the owner of your model if it is a different user. To pin the module to a fixed version, replace
+`2/edge` in the `source` URL with a commit hash.
+
+Then add an `opensearch.auto.tfvars` file next to it, with the name of your model:
+
+```hcl
+model_name = "<model-name>"
+```
+
+Terraform loads `.auto.tfvars` files from the working directory automatically.
+
+With only the `opensearch` argument set, the module deploys:
+
+- a three-unit OpenSearch application from the `2/edge` channel on Ubuntu 24.04, named `opensearch` for the VM charm and
+  `opensearch-k8s` for the Kubernetes charm;
+- the `self-signed-certificates` application, integrated with OpenSearch to provide TLS.
+
+To change the application name, number of units, channel, constraints or charm configuration, set `app_name`, `units`,
+`channel`, `constraints` or `config` in the `opensearch` argument. For example, to use the `production`
+[profile](how-to-optimize-cluster-performance):
+
+```hcl
+  opensearch = {
+    model_uuid = data.juju_model.opensearch.uuid
+    config     = { profile = "production" }
+  }
+```
+
+## Deploy
+
+Initialise the working directory. Terraform downloads the Juju provider and the module:
+
+```shell
+terraform init
+```
+
+The command ends with:
+
+```text
+Terraform has been successfully initialized!
+```
+
+Check the configuration and preview the changes:
+
+```shell
+terraform validate
+terraform plan
+```
+
+For the VM charm, the plan adds five resources: the OpenSearch application, the `self-signed-certificates` application,
+the integration between them, and two helper resources that record when the deployment was created and updated. It ends
+with:
+
+```text
+Plan: 5 to add, 0 to change, 0 to destroy.
+```
+
+Apply the plan and enter `yes` when Terraform asks for confirmation:
+
+```shell
+terraform apply
+```
+
+Terraform waits until the applications are created. On success, it prints:
+
+```text
+Apply complete! Resources: 5 added, 0 changed, 0 destroyed.
+```
+
+Watch the units start in the model:
+
+```shell
+juju status --model <model-name> --watch 1s
+```
+
+The deployment is ready when every unit shows `active` and `idle`. Because the module integrates a TLS provider, the
+`opensearch` application does not wait in `blocked` for a TLS integration, as it does after a plain `juju deploy`.
+
+```text
+App                       Version  Status  Scale  Charm                     Channel   Rev  Exposed  Message
+opensearch                         active      3  opensearch                2/edge    435  no
+self-signed-certificates           active      1  self-signed-certificates  1/stable  727  no
+
+Unit                         Workload  Agent  Machine  Public address  Ports     Message
+opensearch/0*                active    idle   1        10.193.114.99   9200/tcp
+opensearch/1                 active    idle   2        10.193.114.3    9200/tcp
+opensearch/2                 active    idle   3        10.193.114.139  9200/tcp
+self-signed-certificates/0*  active    idle   0        10.193.114.145
+```
+
+## (Optional) Add OpenSearch Dashboards
+
+To deploy OpenSearch Dashboards in the same model, add the `opensearch_dashboards` argument to the module block:
+
+`````{tab-set}
+---
+sync-group: substrate
+---
+````{tab-item} VM
+:sync: vm
+
+```hcl
+  opensearch_dashboards = {}
+```
+````
+
+````{tab-item} K8s
+:sync: k8s
+
+On Kubernetes, Dashboards is reached through an ingress, so the module also needs an ingress provider that is deployed
+in the same model, such as `traefik-k8s`:
+
+```hcl
+  opensearch_dashboards = {}
+  ingress_integration   = { kind = "endpoint", name = "traefik-k8s", endpoint = "ingress" }
+```
+````
+
+`````
+
+Set `tls = true` in `opensearch_dashboards` to give Dashboards its own certificate from the TLS provider, so that it
+serves `https`.
+
+## (Optional) Use your own TLS provider
+
+By default, the module deploys `self-signed-certificates`. Self-signed certificates are not recommended for production
+clusters. To use another provider, set `certificates_integration` in the module block. The module then does not deploy
+`self-signed-certificates`.
+
+To use a provider offered from another model, pass the offer URL:
+
+```hcl
+  certificates_integration = { kind = "offer", url = "admin/pki.vault" }
+```
+
+To use a provider application that is deployed in the same model, set `kind = "endpoint"` and pass the application name
+and its certificates endpoint:
+
+```hcl
+  certificates_integration = { kind = "endpoint", name = "<application-name>", endpoint = "<endpoint-name>" }
+```
+
+For more on certificates, see [How to manage TLS encryption](how-to-enable-tls-encryption).
+
+## (Optional) Configure backups
+
+The module can deploy a storage integrator for backups. Set `backups` to the storage type, which is one of `s3`,
+`azure-storage` or `gcs`, and to the settings of the integrator. For example, for S3:
+
+```hcl
+  backups = {
+    storage_type = "s3"
+    config       = { bucket = "my-bucket", path = "opensearch", region = "eu-central-1" }
+  }
+
+  s3_access_key     = var.s3_access_key
+  s3_secret_key     = var.s3_secret_key
+  s3_secret_version = 1
+```
+
+Declare the credentials in `main.tf` as sensitive, ephemeral variables:
+
+```hcl
+variable "s3_access_key" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+
+variable "s3_secret_key" {
+  type      = string
+  sensitive = true
+  ephemeral = true
+}
+```
+
+Supply the credentials through environment variables when you run both `terraform plan` and `terraform apply`:
+
+```shell
+export TF_VAR_s3_access_key="<access-key>"
+export TF_VAR_s3_secret_key="<secret-key>"
+```
+
+The module stores the credentials in a Juju secret through a write-only attribute, so they are not saved in the
+Terraform state. The `s3_secret_version` variable controls that secret: `1` creates it, a higher number rotates it, and
+`0` removes it.
+
+For Azure Storage, use `azure_storage_secret_key` and `azure_storage_secret_version`. For Google Cloud Storage, use
+`gcs_secret_key` and `gcs_secret_version`. To use a Juju secret that you created yourself, set `s3_secret_uri`,
+`azure_storage_secret_uri` or `gcs_secret_uri` instead, and leave the version at `0`.
+
+To use a storage integrator that you deployed yourself, set `backups_integration` instead of `backups`:
+
+```hcl
+  backups_integration = { storage_type = "s3", kind = "offer", url = "admin/storage.s3-integrator" }
+```
+
+Setting both `backups` and `backups_integration` is not allowed. After deployment, see
+[Create a backup](how-to-create-a-backup).
+
+## (Optional) Enable monitoring with COS
+
+The module does not deploy the Canonical Observability Stack (COS). Deploy a telemetry collector in the same model,
+integrate it with COS, and pass its endpoints to the module. OpenSearch and Dashboards then send metrics, logs and
+dashboards through the collector.
+
+`````{tab-set}
+---
+sync-group: substrate
+---
+````{tab-item} VM
+:sync: vm
+
+Use the `cos-agent` endpoint of a collector such as `opentelemetry-collector`:
+
+```hcl
+  cos_agent_integration = { name = "opentelemetry-collector", endpoint = "cos-agent" }
+```
+````
+
+````{tab-item} K8s
+:sync: k8s
+
+Use the endpoints of a collector such as `opentelemetry-collector-k8s`:
+
+```hcl
+  metrics_endpoint_integration  = { kind = "endpoint", name = "opentelemetry-collector-k8s", endpoint = "metrics-endpoint" }
+  logging_integration           = { kind = "endpoint", name = "opentelemetry-collector-k8s", endpoint = "receive-loki-logs" }
+  grafana_dashboard_integration = { kind = "endpoint", name = "opentelemetry-collector-k8s", endpoint = "grafana-dashboards-consumer" }
+```
+````
+
+`````
+
+For the COS side of the setup, see [How to enable monitoring](how-to-monitoring).
+
+## Deploy a large cluster
+
+The `simple_deployment` module deploys one OpenSearch application. To deploy a cluster of several applications with
+dedicated node roles, use the `large_deployment` module of your substrate. It takes `main.model_uuid` instead of
+`opensearch.model_uuid`, and its inputs are listed in the module README:
+
+- [VM large deployment module](https://github.com/canonical/opensearch-operator/tree/2/edge/terraform/machine/product/large_deployment)
+- [Kubernetes large deployment module](https://github.com/canonical/opensearch-operator/tree/2/edge/terraform/kubernetes/product/large_deployment)
+
+For the node roles and orchestrators that such a cluster uses, see
+[How to launch a large deployment](how-to-deploy-large).
+
+## Next steps
+
+The full list of inputs and outputs of each module is in its README:
+
+- [VM module](https://github.com/canonical/opensearch-operator/tree/2/edge/terraform/machine/product/simple_deployment)
+- [Kubernetes module](https://github.com/canonical/opensearch-operator/tree/2/edge/terraform/kubernetes/product/simple_deployment)
+
+Then continue with:
+
+- [Integrate with an application](how-to-integrate-with-an-application)
+- [Scale horizontally](how-to-scale-horizontally)
+- [Enable monitoring](how-to-monitoring)
