@@ -187,6 +187,8 @@ The `model-type` must be `caas`.
 
 `````
 
+(how-to-deploy-kernel-parameters)=
+
 ## Kernel parameter configuration
 
 OpenSearch relies on a number of kernel parameters that are not set to suitable values by default. Configure them before

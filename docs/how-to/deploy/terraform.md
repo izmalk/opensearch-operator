@@ -19,8 +19,8 @@ For a deployment with the Juju CLI, see [How to deploy Charmed OpenSearch](how-t
 - A bootstrapped Juju controller and an existing model on the target cloud.
   [How to deploy Charmed OpenSearch](how-to-deploy-standard) covers preparing the substrate, bootstrapping a controller
   and creating a model.
-- For the VM charm, a model with the kernel parameters that OpenSearch requires. See the kernel parameter section of the
-  same guide.
+- For the VM charm, a model with the kernel parameters that OpenSearch requires. See
+  [Kernel parameter configuration](how-to-deploy-kernel-parameters) in the same guide.
 - The Juju CLI, logged in to the controller. With the provider block used below, Terraform connects to the controller
   that the Juju CLI is currently using.
 - Terraform `1.11` or later.
