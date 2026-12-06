@@ -141,7 +141,8 @@ To change the application name, number of units, channel, constraints or charm c
 
 ## Deploy
 
-Initialise the working directory. Terraform downloads the Juju provider and the module:
+Initialise the working directory. Terraform downloads the Juju provider from the Terraform Registry and the module
+together with two modules that it includes from GitHub:
 
 ```shell
 terraform init
