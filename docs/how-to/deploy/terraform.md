@@ -253,6 +253,13 @@ To use a provider offered from another model, pass the offer URL:
   certificates_integration = { kind = "offer", url = "admin/pki.vault" }
 ```
 
+```{note}
+Create the offer before you run `terraform apply`. The plan does not check that the offer exists. If it does not,
+`terraform apply` deploys the OpenSearch application and then fails with
+`Unable to consume remote offer, got error: application offer ... not found`. The application stays in the model
+without TLS until you create the offer and run `terraform apply` again.
+```
+
 To use a provider application that is deployed in the same model, set `kind = "endpoint"` and pass the application name
 and its certificates endpoint:
 
