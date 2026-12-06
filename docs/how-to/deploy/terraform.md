@@ -339,7 +339,13 @@ sync-group: substrate
 ````{tab-item} VM
 :sync: vm
 
-Use the `cos-agent` endpoint of a collector such as `opentelemetry-collector`:
+Deploy a collector such as `opentelemetry-collector` in the model:
+
+```shell
+juju deploy opentelemetry-collector --channel 2/stable --model <model-name>
+```
+
+Then pass its `cos-agent` endpoint to the module:
 
 ```hcl
   cos_agent_integration = { name = "opentelemetry-collector", endpoint = "cos-agent" }
