@@ -124,8 +124,8 @@ Terraform loads `.auto.tfvars` files from the working directory automatically.
 
 With only the `opensearch` argument set, the module deploys:
 
-- a three-unit OpenSearch application from the `2/edge` channel on Ubuntu 24.04, named `opensearch` for the VM charm and
-  `opensearch-k8s` for the Kubernetes charm;
+- a three-unit OpenSearch application from the `2/edge` channel on Ubuntu 24.04 LTS, named `opensearch` for the VM charm
+  and `opensearch-k8s` for the Kubernetes charm;
 - the `self-signed-certificates` application, integrated with OpenSearch to provide TLS.
 
 To change the application name, number of units, channel, constraints or charm configuration, set `app_name`, `units`,
