@@ -310,7 +310,8 @@ export TF_VAR_s3_secret_key="<secret-key>"
 
 The module stores the credentials in a Juju secret through a write-only attribute, so they are not saved in the
 Terraform state. The `s3_secret_version` variable controls that secret: `1` creates it, a higher number rotates it, and
-`0` removes it.
+`0` removes it. A new revision of the secret is created only when the credentials have changed, so increment the version
+together with the new credentials.
 
 For Azure Storage, use `azure_storage_secret_key` and `azure_storage_secret_version`. For Google Cloud Storage, use
 `gcs_secret_key` and `gcs_secret_version`. To use a Juju secret that you created yourself, set `s3_secret_uri`,
