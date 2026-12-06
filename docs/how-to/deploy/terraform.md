@@ -203,6 +203,11 @@ opensearch/2                 active    idle   3        10.193.114.139  9200/tcp
 self-signed-certificates/0*  active    idle   0        10.193.114.145
 ```
 
+```{note}
+When you later change the module arguments, the plan replaces the helper resource that records the update time, so
+`terraform apply` reports one resource as destroyed. No application is removed.
+```
+
 ## (Optional) Add OpenSearch Dashboards
 
 To deploy OpenSearch Dashboards in the same model, add the `opensearch_dashboards` argument to the module block:
