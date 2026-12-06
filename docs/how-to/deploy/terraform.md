@@ -328,9 +328,9 @@ Setting both `backups` and `backups_integration` is not allowed. After deploymen
 
 ## (Optional) Enable monitoring with COS
 
-The module does not deploy the Canonical Observability Stack (COS). Deploy a telemetry collector in the same model,
-integrate it with COS, and pass its endpoints to the module. OpenSearch and Dashboards then send metrics, logs and
-dashboards through the collector.
+The module does not deploy the Canonical Observability Stack (COS). Deploy `grafana-agent` in the same model, integrate
+it with COS, and pass its endpoints to the module. OpenSearch and Dashboards then send metrics, logs and dashboards
+through the agent.
 
 `````{tab-set}
 ---
@@ -339,28 +339,34 @@ sync-group: substrate
 ````{tab-item} VM
 :sync: vm
 
-Deploy a collector such as `opentelemetry-collector` in the model:
+Deploy `grafana-agent` in the model:
 
 ```shell
-juju deploy opentelemetry-collector --channel 2/stable --model <model-name>
+juju deploy grafana-agent --model <model-name>
 ```
 
 Then pass its `cos-agent` endpoint to the module:
 
 ```hcl
-  cos_agent_integration = { name = "opentelemetry-collector", endpoint = "cos-agent" }
+  cos_agent_integration = { name = "grafana-agent", endpoint = "cos-agent" }
 ```
 ````
 
 ````{tab-item} K8s
 :sync: k8s
 
-Use the endpoints of a collector such as `opentelemetry-collector-k8s`:
+Deploy `grafana-agent-k8s` in the model:
+
+```shell
+juju deploy grafana-agent-k8s --trust --model <model-name>
+```
+
+Then pass its endpoints to the module:
 
 ```hcl
-  metrics_endpoint_integration  = { kind = "endpoint", name = "opentelemetry-collector-k8s", endpoint = "metrics-endpoint" }
-  logging_integration           = { kind = "endpoint", name = "opentelemetry-collector-k8s", endpoint = "receive-loki-logs" }
-  grafana_dashboard_integration = { kind = "endpoint", name = "opentelemetry-collector-k8s", endpoint = "grafana-dashboards-consumer" }
+  metrics_endpoint_integration  = { kind = "endpoint", name = "grafana-agent-k8s", endpoint = "metrics-endpoint" }
+  logging_integration           = { kind = "endpoint", name = "grafana-agent-k8s", endpoint = "logging-provider" }
+  grafana_dashboard_integration = { kind = "endpoint", name = "grafana-agent-k8s", endpoint = "grafana-dashboards-consumer" }
 ```
 ````
 
