@@ -368,6 +368,30 @@ Use the endpoints of a collector such as `opentelemetry-collector-k8s`:
 
 For the COS side of the setup, see [How to enable monitoring](how-to-monitoring).
 
+## Remove the deployment
+
+To remove everything that the module deployed, run:
+
+```shell
+terraform destroy
+```
+
+Enter `yes` when Terraform asks for confirmation. Terraform removes the applications, the integrations and the secrets
+that it created, and waits until Juju has removed the machines. On success, it prints:
+
+```text
+Destroy complete! Resources: 14 destroyed.
+```
+
+The number of resources depends on the optional sections that you added. The model stays, together with applications
+that you deployed with the Juju CLI instead of Terraform, such as a telemetry collector. To remove those as well, use
+`juju remove-application`.
+
+```{warning}
+Removing the deployment deletes all data stored in the cluster. Create a backup first, see
+[Create a backup](how-to-create-a-backup).
+```
+
 ## Deploy a large cluster
 
 The `simple_deployment` module deploys one OpenSearch application. To deploy a cluster of several applications with
