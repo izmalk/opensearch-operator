@@ -284,6 +284,14 @@ Open the URL listed for `opensearch-dashboards-k8s` in a browser. It has the for
 Set `tls = true` in `opensearch_dashboards` to give Dashboards its own certificate from the TLS provider, so that it
 serves `https`.
 
+On Kubernetes, Traefik then connects to Dashboards over `https` and must trust the CA that signed the Dashboards
+certificate. Until it does, the Dashboards URL returns HTTP status `500`. Integrate Traefik with the CA of the TLS
+provider, for example with the default provider:
+
+```shell
+juju integrate --model <model-name> traefik-k8s:receive-ca-cert self-signed-certificates:send-ca-cert
+```
+
 ## (Optional) Use your own TLS provider
 
 By default, the module deploys `self-signed-certificates`. Self-signed certificates are not recommended for production
