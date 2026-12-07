@@ -214,15 +214,15 @@ self-signed-certificates/0*  active    idle   0        10.193.114.145
 :sync: k8s
 
 ```text
-App                        Version  Status  Scale  Charm                     Channel   Rev  Address         Exposed  Message
-opensearch-k8s                      active      3  opensearch-k8s             2/edge     85  10.152.183.28   no
-self-signed-certificates           active      1  self-signed-certificates  1/stable   727  10.152.183.125  no
+App                       Version  Status  Scale  Charm                     Channel   Rev  Address         Exposed  Message
+opensearch-k8s                     active      3  opensearch-k8s            2/edge     85  10.152.183.249  no
+self-signed-certificates           active      1  self-signed-certificates  1/stable  727  10.152.183.199  no
 
-Unit                          Workload  Agent  Address     Ports  Message
-opensearch-k8s/0*             active    idle   10.1.0.167
-opensearch-k8s/1              active    idle   10.1.0.140
-opensearch-k8s/2              active    idle   10.1.0.52
-self-signed-certificates/0*  active    idle   10.1.0.238
+Unit                         Workload  Agent  Address     Ports  Message
+opensearch-k8s/0             active    idle   10.1.0.228
+opensearch-k8s/1*            active    idle   10.1.0.118
+opensearch-k8s/2             active    idle   10.1.0.50
+self-signed-certificates/0*  active    idle   10.1.0.35
 ```
 ````
 
