@@ -190,6 +190,13 @@ The deployment is ready when every unit shows `active` and `idle`. The module in
 deployment, so no separate TLS step is needed, unlike after a plain `juju deploy`. The revisions and addresses in your
 output differ from the example:
 
+`````{tab-set}
+---
+sync-group: substrate
+---
+````{tab-item} VM
+:sync: vm
+
 ```text
 App                       Version  Status  Scale  Charm                     Channel   Rev  Exposed  Message
 opensearch                         active      3  opensearch                2/edge    435  no
@@ -201,6 +208,25 @@ opensearch/1                 active    idle   2        10.193.114.3    9200/tcp
 opensearch/2                 active    idle   3        10.193.114.139  9200/tcp
 self-signed-certificates/0*  active    idle   0        10.193.114.145
 ```
+````
+
+````{tab-item} K8s
+:sync: k8s
+
+```text
+App                        Version  Status  Scale  Charm                     Channel   Rev  Address         Exposed  Message
+opensearch-k8s                      active      3  opensearch-k8s             2/edge     85  10.152.183.28   no
+self-signed-certificates           active      1  self-signed-certificates  1/stable   727  10.152.183.125  no
+
+Unit                          Workload  Agent  Address     Ports  Message
+opensearch-k8s/0*             active    idle   10.1.0.167
+opensearch-k8s/1              active    idle   10.1.0.140
+opensearch-k8s/2              active    idle   10.1.0.52
+self-signed-certificates/0*  active    idle   10.1.0.238
+```
+````
+
+`````
 
 ```{note}
 When you later change the module arguments, the plan replaces the helper resource that records the update time, so
