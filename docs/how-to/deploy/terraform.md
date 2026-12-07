@@ -161,9 +161,8 @@ terraform validate
 terraform plan
 ```
 
-For the VM charm, the plan adds five resources: the OpenSearch application, the `self-signed-certificates` application,
-the integration between them, and two helper resources that record when the deployment was created and updated. It ends
-with:
+The plan adds five resources: the OpenSearch application, the `self-signed-certificates` application, the integration
+between them, and two helper resources that record when the deployment was created and updated. It ends with:
 
 ```text
 Plan: 5 to add, 0 to change, 0 to destroy.
@@ -234,6 +233,7 @@ in the same model, such as `traefik-k8s`:
   opensearch_dashboards = {}
   ingress_integration   = { kind = "endpoint", name = "traefik-k8s", endpoint = "ingress" }
 ```
+
 ````
 
 `````
