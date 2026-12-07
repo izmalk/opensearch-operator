@@ -356,6 +356,15 @@ Terraform state. The `s3_secret_version` variable controls that secret: `1` crea
 `0` removes it. A new revision of the secret is created only when the credentials have changed, so increment the version
 together with the new credentials.
 
+```{note}
+If the bucket does not exist, the charm tries to create it, so the credentials need permission to create buckets.
+
+OpenSearch sends virtual-hosted requests to the S3 store, addressed to `<bucket>.<endpoint-host>`. Amazon S3 serves them
+without any setup. For another S3-compatible store, set `endpoint` in `config`. The store must accept requests for that
+host name, and the name must resolve from the OpenSearch units. Otherwise, backups fail, for example with
+`403 Access Denied` or `UnknownHostException`.
+```
+
 For Azure Storage, use `azure_storage_secret_key` and `azure_storage_secret_version`. For Google Cloud Storage, use
 `gcs_secret_key` and `gcs_secret_version`. To use a Juju secret that you created yourself, set `s3_secret_uri`,
 `azure_storage_secret_uri` or `gcs_secret_uri` instead, and leave the version at `0`.
