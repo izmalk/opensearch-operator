@@ -433,9 +433,9 @@ that it created, and waits until Juju has removed them. On success, it prints:
 Destroy complete! Resources: 14 destroyed.
 ```
 
-The number of resources depends on the optional sections that you added. The model stays, together with applications
-that you deployed with the Juju CLI instead of Terraform, such as a telemetry collector. To remove those as well, use
-`juju remove-application`.
+The number of resources depends on the substrate and on the optional sections that you added. The model stays, together
+with applications that you deployed with the Juju CLI instead of Terraform, such as a telemetry collector, an ingress
+provider or your own TLS provider. To remove those as well, use `juju remove-application`.
 
 ```{warning}
 Removing the deployment deletes all data stored in the cluster. Create a backup first, see
