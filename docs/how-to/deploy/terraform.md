@@ -275,7 +275,8 @@ After `terraform apply`, ask Traefik for the address of Dashboards:
 juju run --model <model-name> traefik-k8s/0 show-proxied-endpoints
 ```
 
-Open `http://<load-balancer-address>/opensearch-opensearch-dashboards-k8s` in a browser.
+Open the URL listed for `opensearch-dashboards-k8s` in a browser. It has the form
+`http://<load-balancer-address>/<model-name>-opensearch-dashboards-k8s`.
 ````
 
 `````
