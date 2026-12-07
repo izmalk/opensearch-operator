@@ -449,6 +449,11 @@ The number of resources depends on the substrate and on the optional sections th
 with applications that you deployed with the Juju CLI instead of Terraform, such as a telemetry collector, an ingress
 provider or your own TLS provider. To remove those as well, use `juju remove-application`.
 
+If you passed offer URLs to the module, the remote applications for those offers also stay in the model. Remove them
+with `juju remove-saas <application-name> --model <model-name>`. While a remote application named
+`self-signed-certificates` is in the model, a new deployment with the default TLS provider fails with
+`saas application with same name already exists`.
+
 ```{warning}
 Removing the deployment deletes all data stored in the cluster. Create a backup first, see
 [Create a backup](how-to-create-a-backup).
