@@ -255,11 +255,27 @@ sync-group: substrate
 On Kubernetes, Dashboards is reached through an ingress, so the module also needs an ingress provider that is deployed
 in the same model, such as `traefik-k8s`:
 
+```shell
+juju deploy traefik-k8s --channel latest/stable --trust --model <model-name>
+```
+
+Then pass its `ingress` endpoint to the module:
+
 ```hcl
   opensearch_dashboards = {}
   ingress_integration   = { kind = "endpoint", name = "traefik-k8s", endpoint = "ingress" }
 ```
 
+Without `ingress_integration`, `terraform validate` passes, but `terraform plan` fails with
+`ingress_integration` is unset. OpenSearch Dashboards requires an ingress provider.
+
+After `terraform apply`, ask Traefik for the address of Dashboards:
+
+```shell
+juju run --model <model-name> traefik-k8s/0 show-proxied-endpoints
+```
+
+Open `http://<load-balancer-address>/opensearch-opensearch-dashboards-k8s` in a browser.
 ````
 
 `````
