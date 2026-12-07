@@ -410,6 +410,8 @@ Then pass its endpoints to the module:
   logging_integration           = { kind = "endpoint", name = "grafana-agent-k8s", endpoint = "logging-provider" }
   grafana_dashboard_integration = { kind = "endpoint", name = "grafana-agent-k8s", endpoint = "grafana-dashboards-consumer" }
 ```
+The module creates six integrations: OpenSearch and Dashboards each send metrics, logs and dashboards through the agent.
+In Grafana, the dashboards appear as **Charmed OpenSearch** and **Charmed Opensearch Dashboards**.
 ````
 
 `````
