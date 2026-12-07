@@ -427,7 +427,7 @@ terraform destroy
 ```
 
 Enter `yes` when Terraform asks for confirmation. Terraform removes the applications, the integrations and the secrets
-that it created, and waits until Juju has removed the machines. On success, it prints:
+that it created, and waits until Juju has removed them. On success, it prints:
 
 ```text
 Destroy complete! Resources: 14 destroyed.
