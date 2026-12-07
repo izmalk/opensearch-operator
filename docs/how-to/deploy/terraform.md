@@ -366,7 +366,9 @@ To use a storage integrator that you deployed yourself, set `backups_integration
   backups_integration = { storage_type = "s3", kind = "offer", url = "admin/storage.s3-integrator" }
 ```
 
-Setting both `backups` and `backups_integration` is not allowed. After deployment, see
+Setting both `backups` and `backups_integration` is not allowed. Configure the credentials on your own integrator and
+remove the credential arguments, such as `s3_secret_version`, from the module block. Otherwise, `terraform plan` fails
+with `` `s3_secret_version` can't be used with `backups_integration`. `` After deployment, see
 [Create a backup](how-to-create-a-backup).
 
 ## (Optional) Enable monitoring with COS
